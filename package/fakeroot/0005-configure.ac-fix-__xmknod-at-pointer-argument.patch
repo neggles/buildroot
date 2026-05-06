@@ -1,0 +1,134 @@
+From 432dd46e662772020306a2ce8b1be38321697e69 Mon Sep 17 00:00:00 2001
+From: Ilya Lipnitskiy <ilya.lipnitskiy@gmail.com>
+Date: Sat, 13 Feb 2021 19:32:08 -0800
+Subject: [PATCH] configure.ac, configure: fix __xmknod{,at} pointer argument
+
+Switch default to assume * and not the absence of *.
+
+On glibc 2.33+, there is no definition for these functions in header
+files, so the compile test doesn't work. But, we can default to using
+the pointer, as is the case with newer glibc, and use the header file
+on older platforms to fail the test and use no pointer.
+
+Backported from: c3eebec293e35b997bb46c22fb5a4e114afb5e7f
+
+Signed-off-by: Ilya Lipnitskiy <ilya.lipnitskiy@gmail.com>
+Signed-off-by: Jorg Krause <joerg.krause@embedded.rocks>
+---
+ configure    | 16 ++++++++--------
+ configure.ac | 16 ++++++++--------
+ 2 files changed, 16 insertions(+), 16 deletions(-)
+
+diff --git a/configure b/configure
+index 37f4101..962678a 100755
+--- a/configure
++++ b/configure
+@@ -12418,7 +12418,7 @@ main ()
+ 
+        int __xmknod  ( int ver,
+                        const char *pathname ,
+-                       mode_t  mode ,  dev_t dev);
++                       mode_t  mode ,  dev_t *dev);
+ 
+   ;
+   return 0;
+@@ -12426,17 +12426,17 @@ main ()
+ _ACEOF
+ if ac_fn_c_try_compile "$LINENO"; then :
+ 
+-   $as_echo "#define XMKNOD_FRTH_ARG /**/" >>confdefs.h
++   $as_echo "#define XMKNOD_FRTH_ARG *" >>confdefs.h
+ 
+-   { $as_echo "$as_me:${as_lineno-$LINENO}: result: no extra *" >&5
+-$as_echo "no extra *" >&6; }
++   { $as_echo "$as_me:${as_lineno-$LINENO}: result: needs *" >&5
++$as_echo "needs *" >&6; }
+ 
+ else
+ 
+-   $as_echo "#define XMKNOD_FRTH_ARG *" >>confdefs.h
++   $as_echo "#define XMKNOD_FRTH_ARG /**/" >>confdefs.h
+ 
+-   { $as_echo "$as_me:${as_lineno-$LINENO}: result: needs *" >&5
+-$as_echo "needs *" >&6; }
++   { $as_echo "$as_me:${as_lineno-$LINENO}: result: no extra *" >&5
++$as_echo "no extra *" >&6; }
+ 
+ 
+ fi
+@@ -12460,7 +12460,7 @@ main ()
+        int __xmknodat  ( int ver,
+                          int dirfd,
+                          const char *pathname ,
+-                         mode_t  mode ,  dev_t dev);
++                         mode_t  mode ,  dev_t *dev);
+ 
+   ;
+   return 0;
+@@ -12468,17 +12468,17 @@ main ()
+ _ACEOF
+ if ac_fn_c_try_compile "$LINENO"; then :
+ 
+-   $as_echo "#define XMKNODAT_FIFTH_ARG /**/" >>confdefs.h
++   $as_echo "#define XMKNODAT_FIFTH_ARG *" >>confdefs.h
+ 
+-   { $as_echo "$as_me:${as_lineno-$LINENO}: result: no extra *" >&5
+-$as_echo "no extra *" >&6; }
++   { $as_echo "$as_me:${as_lineno-$LINENO}: result: needs *" >&5
++$as_echo "needs *" >&6; }
+ 
+ else
+ 
+-   $as_echo "#define XMKNODAT_FIFTH_ARG *" >>confdefs.h
++   $as_echo "#define XMKNODAT_FIFTH_ARG /**/" >>confdefs.h
+ 
+-   { $as_echo "$as_me:${as_lineno-$LINENO}: result: needs *" >&5
+-$as_echo "needs *" >&6; }
++   { $as_echo "$as_me:${as_lineno-$LINENO}: result: no extra *" >&5
++$as_echo "no extra *" >&6; }
+ 
+ 
+ fi
+diff --git a/configure.ac b/configure.ac
+index 73415d2..d85566f 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -147,13 +147,13 @@ AC_MSG_CHECKING([for type of arg of __xmknod])
+   ]], [[
+        int __xmknod  ( int ver,
+                        const char *pathname ,
+-                       mode_t  mode ,  dev_t dev);
++                       mode_t  mode ,  dev_t *dev);
+   ]])],[
+-   AC_DEFINE(XMKNOD_FRTH_ARG,)
+-   AC_MSG_RESULT([no extra *])
+-  ],[
+    AC_DEFINE(XMKNOD_FRTH_ARG,[*])
+    AC_MSG_RESULT([needs *])
++  ],[
++   AC_DEFINE(XMKNOD_FRTH_ARG,)
++   AC_MSG_RESULT([no extra *])
+ 
+   ])
+ 
+@@ -174,13 +174,13 @@ AC_MSG_CHECKING([for type of arg of __xmknodat])
+        int __xmknodat  ( int ver,
+                          int dirfd,
+                          const char *pathname ,
+-                         mode_t  mode ,  dev_t dev);
++                         mode_t  mode ,  dev_t *dev);
+   ]])],[
+-   AC_DEFINE(XMKNODAT_FIFTH_ARG,)
+-   AC_MSG_RESULT([no extra *])
+-  ],[
+    AC_DEFINE(XMKNODAT_FIFTH_ARG,[*])
+    AC_MSG_RESULT([needs *])
++  ],[
++   AC_DEFINE(XMKNODAT_FIFTH_ARG,)
++   AC_MSG_RESULT([no extra *])
+ 
+   ])
+ 
+-- 
+2.30.1
+
